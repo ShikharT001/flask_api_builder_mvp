@@ -1,0 +1,75 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="hero card">
+  <div>
+    <h1>Projects</h1>
+    <p>Create separate API-definition projects for different backend frameworks and databases. Generation works only where the stack is implemented.</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('main.create_project') }}">Create New Project</a>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Existing Projects</h2>
+    {% if projects %}
+      <div class="project-list">
+        {% for project in projects %}
+          <div class="project-item-row">
+            <a class="project-item" href="{{ url_for('main.manage_project', project_id=project.id) }}">
+              <strong>{{ project.name }}</strong>
+              <span>{{ servers[project.server_type] }} | {{ databases[project.db_type] }}</span>
+              {% if capability_service.is_supported(project.server_type, project.db_type) %}
+                <em class="status yes">Generator ready</em>
+              {% else %}
+                <em class="status no">Schema only</em>
+              {% endif %}
+            </a>
+            <form method="post" action="{{ url_for('main.delete_project', project_id=project.id) }}" class="project-delete-form">
+              <button
+                type="submit"
+                class="btn danger"
+                onclick="return confirm('Are you sure you want to delete this project? This action cannot be undone.')"
+              >
+                Delete
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No projects yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Support Matrix</h2>
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Server</th>
+          {% for db_key, db_label in databases.items() %}
+            <th>{{ db_label }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for server_key, server_label in servers.items() %}
+          <tr>
+            <td>{{ server_label }}</td>
+            {% for db_key, db_label in databases.items() %}
+              <td>
+                {% if matrix[server_key][db_key] %}
+                  <span class="pill yes">Ready</span>
+                {% else %}
+                  <span class="pill no">No</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">SQL-backed targets also generate a <code>schema.sql</code> file from your API resource definitions.</p>
+  </section>
+</div>
+{% endblock %}

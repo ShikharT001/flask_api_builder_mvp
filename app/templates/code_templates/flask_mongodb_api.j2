@@ -1,0 +1,88 @@
+from flask import Blueprint, request, jsonify
+from pymongo import MongoClient
+from bson import ObjectId
+
+api_bp = Blueprint('api', __name__)
+
+# Update this connection string before using the generated code.
+client = MongoClient('mongodb://localhost:27017/')
+db = client['{{ schema.project_name | lower | replace(' ', '_') }}']
+
+{% set resources = [] %}
+{% for api in schema.apis %}
+{% if api.resource_name not in resources %}
+{% set _ = resources.append(api.resource_name) %}
+{{ api.resource_name }}_collection = db['{{ api.resource_name }}']
+{% endif %}
+{% endfor %}
+
+
+def serialize_document(doc):
+    if not doc:
+        return None
+    doc['_id'] = str(doc['_id'])
+    return doc
+
+
+{% for api in schema.apis %}
+@api_bp.route('{{ api.route }}', methods=['{{ api.method }}'])
+def {{ api.name }}():
+    {% if api.operation == 'create' %}
+    data = request.get_json(silent=True) or {}
+    {% for field in api.fields if field.required %}
+    if '{{ field.name }}' not in data or data.get('{{ field.name }}') in [None, '']:
+        return jsonify({'error': '{{ field.name }} is required'}), 400
+    {% endfor %}
+
+    result = {{ api.resource_name }}_collection.insert_one(data)
+    return jsonify({
+        'message': 'Created successfully',
+        'inserted_id': str(result.inserted_id)
+    }), 201
+
+    {% elif api.operation == 'read_all' %}
+    documents = list({{ api.resource_name }}_collection.find())
+    return jsonify([serialize_document(doc) for doc in documents]), 200
+
+    {% elif api.operation == 'read_one' %}
+    try:
+        item_id = ObjectId(request.view_args.get('id'))
+    except Exception:
+        return jsonify({'error': 'Invalid id format'}), 400
+
+    document = {{ api.resource_name }}_collection.find_one({'_id': item_id})
+    if not document:
+        return jsonify({'error': 'Record not found'}), 404
+
+    return jsonify(serialize_document(document)), 200
+
+    {% elif api.operation == 'update' %}
+    try:
+        item_id = ObjectId(request.view_args.get('id'))
+    except Exception:
+        return jsonify({'error': 'Invalid id format'}), 400
+
+    data = request.get_json(silent=True) or {}
+    result = {{ api.resource_name }}_collection.update_one({'_id': item_id}, {'$set': data})
+
+    if result.matched_count == 0:
+        return jsonify({'error': 'Record not found'}), 404
+
+    return jsonify({'message': 'Updated successfully'}), 200
+
+    {% elif api.operation == 'delete' %}
+    try:
+        item_id = ObjectId(request.view_args.get('id'))
+    except Exception:
+        return jsonify({'error': 'Invalid id format'}), 400
+
+    result = {{ api.resource_name }}_collection.delete_one({'_id': item_id})
+    if result.deleted_count == 0:
+        return jsonify({'error': 'Record not found'}), 404
+
+    return jsonify({'message': 'Deleted successfully'}), 200
+
+    {% endif %}
+
+
+{% endfor %}

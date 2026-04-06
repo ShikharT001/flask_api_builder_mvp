@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="form-wrap">
+    <h1>Add API to {{ project['name'] }}</h1>
+
+    <form method="POST" class="form-card">
+        <div class="grid two-col">
+            <div class="form-group">
+                <label for="name">API Name</label>
+                <input type="text" name="name" id="name" placeholder="Example: create_user" required>
+            </div>
+
+            <div class="form-group">
+                <label for="resource_name">Resource / Collection Name</label>
+                <input type="text" name="resource_name" id="resource_name" placeholder="Example: users" required>
+            </div>
+        </div>
+
+        <div class="grid three-col">
+            <div class="form-group">
+                <label for="route">Route</label>
+                <input type="text" name="route" id="route" placeholder="/api/users" required>
+            </div>
+
+            <div class="form-group">
+                <label for="method">Request Method</label>
+                <select name="method" id="method" required>
+                    <option value="POST">POST</option>
+                    <option value="GET">GET</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="operation">Operation</label>
+                <select name="operation" id="operation" required>
+                    <option value="create">create</option>
+                    <option value="read_all">read_all</option>
+                    <option value="read_one">read_one</option>
+                    <option value="update">update</option>
+                    <option value="delete">delete</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2>Fields</h2>
+            <button type="button" class="btn secondary small" id="add-field-btn">Add Field</button>
+        </div>
+
+        <div class="field-builder" id="field-builder">
+            <div class="field-row header">
+                <div>Field Name</div>
+                <div>Field Type</div>
+                <div>Required</div>
+                <div>Action</div>
+            </div>
+
+            <div class="field-row">
+                <input type="text" name="field_name[]" placeholder="name">
+                <select name="field_type[]">
+                    <option value="string">string</option>
+                    <option value="int">int</option>
+                    <option value="float">float</option>
+                    <option value="bool">bool</option>
+                </select>
+                <label class="checkbox-cell"><input type="checkbox" name="field_required[]" value="0"> required</label>
+                <button type="button" class="btn danger remove-field">Remove</button>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('main.manage_project', project_id=project['id']) }}" class="btn secondary">Back</a>
+            <button type="submit" class="btn">Save API</button>
+        </div>
+    </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/api_form.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+{% block content %}
+<section class="card form-card">
+  <h1>Add API to {{ project.name }}</h1>
+  <p>Use code-safe names only. Good: <code>create_contact</code>, <code>contacts</code>, <code>email</code>. Bad: <code>Enter contact name</code>.</p>
+  <form method="post" id="apiForm">
+    <div class="grid two">
+      <label>
+        <span>API Name</span>
+        <input type="text" name="name" placeholder="create_contact" required>
+      </label>
+      <label>
+        <span>Route</span>
+        <input type="text" name="route" placeholder="/api/contacts" required>
+      </label>
+      <label>
+        <span>Method</span>
+        <select name="method" required>
+          <option>POST</option>
+          <option>GET</option>
+          <option>PUT</option>
+          <option>DELETE</option>
+        </select>
+      </label>
+      <label>
+        <span>Operation</span>
+        <select name="operation" required>
+          <option value="create">create</option>
+          <option value="read_all">read_all</option>
+          <option value="read_one">read_one</option>
+          <option value="update">update</option>
+          <option value="delete">delete</option>
+        </select>
+      </label>
+      <label>
+        <span>Resource Name</span>
+        <input type="text" name="resource_name" placeholder="contacts" required>
+      </label>
+    </div>
+
+    <div class="field-section">
+      <div class="field-header">
+        <h2>Fields</h2>
+        <button class="btn" type="button" id="addFieldBtn">Add Field</button>
+      </div>
+      <div id="fieldRows">
+        <div class="field-row">
+          <input type="text" name="field_name[]" placeholder="name" required>
+          <select name="field_type[]">
+            <option value="string">string</option>
+            <option value="int">int</option>
+            <option value="float">float</option>
+            <option value="boolean">boolean</option>
+            <option value="date">date</option>
+          </select>
+          <label class="checkbox-wrap"><input type="checkbox" name="field_required[]" value="0"> Required</label>
+          <button class="btn danger remove-field" type="button">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn primary" type="submit">Save API</button>
+  </form>
+</section>
+<script src="{{ url_for('static', filename='js/api_form.js') }}"></script>
+{% endblock %}

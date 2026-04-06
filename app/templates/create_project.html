@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block content %}
+<section class="card form-card">
+  <h1>Create Project</h1>
+  <p>Use one project per target stack. Example: Flask + MongoDB for one client, Next.js API + Supabase for another.</p>
+  <form method="post" class="stack-form">
+    <label>
+      <span>Project Name</span>
+      <input type="text" name="name" placeholder="Contact Manager" required>
+    </label>
+    <label>
+      <span>Server</span>
+      <select name="server_type" required>
+        {% for server_key, server_label in servers.items() %}
+          <option value="{{ server_key }}">{{ server_label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span>Database</span>
+      <select name="db_type" required>
+        {% for db_key, db_label in databases.items() %}
+          <option value="{{ db_key }}">{{ db_label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn primary" type="submit">Create Project</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>What generation gives you</h2>
+  <ul class="clean-list">
+    <li>API code for the selected server framework</li>
+    <li><code>schema.sql</code> for table-based databases: MySQL, PostgreSQL, Supabase</li>
+    <li><code>project_schema.json</code> so you can re-use the design later</li>
+  </ul>
+</section>
+{% endblock %}

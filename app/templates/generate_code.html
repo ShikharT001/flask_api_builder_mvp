@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block content %}
+<section class="card hero small-gap">
+  <div>
+    <h1>Generated Code</h1>
+    <p>{{ project.name }} | {{ capability_service.get_servers()[project.server_type] }} | {{ capability_service.get_databases()[project.db_type] }}</p>
+    {% if supported %}
+      <p class="status-text yes">Previewing every generated file for this project.</p>
+    {% endif %}
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('main.generate_bundle', project_id=project.id) }}">Download Bundle</a>
+    <a class="btn" href="{{ url_for('main.manage_project', project_id=project.id) }}">Back to Project</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Files</h2>
+  {% if file_items %}
+    <div class="code-index">
+      {% for item in file_items %}
+        <a class="code-index-link" href="#file-{{ loop.index }}">{{ item.name }}</a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No generated files available.</p>
+  {% endif %}
+</section>
+
+{% for item in file_items %}
+  <section class="card code-file" id="file-{{ loop.index }}">
+    <div class="code-file-head">
+      <h2>{{ item.name }}</h2>
+    </div>
+    <pre class="code-box"><code>{{ item.content }}</code></pre>
+  </section>
+{% endfor %}
+{% endblock %}
